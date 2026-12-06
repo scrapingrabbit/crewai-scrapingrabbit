@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "crewai-scrapingrabbit"
+version = "0.1.0"
+description = "CrewAI tools for the ScrapingRabbit web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for your crews."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["crewai>=0.100.0", "scrapingrabbit>=0.2.0,<1.0.0"]
+keywords = ["crewai", "crewai-tools", "agents", "scraping", "youtube-transcript", "tiktok", "instagram", "seo"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.urls]
+Homepage = "https://scrapingrabbit.com"
+Documentation = "https://scrapingrabbit.com/docs"
+Repository = "https://github.com/scrapingrabbit/crewai-scrapingrabbit"
+Issues = "https://github.com/scrapingrabbit/crewai-scrapingrabbit/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["crewai_scrapingrabbit"]
