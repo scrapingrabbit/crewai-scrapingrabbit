@@ -2,7 +2,7 @@
 
 CrewAI tools for the [ScrapingRabbit](https://scrapingrabbit.com) web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for your crews.
 
-- Every API endpoint (31) as a CrewAI tool, with typed, described arguments.
+- Every API endpoint as a CrewAI tool, with typed, described arguments.
 - API refusals come back to the agent as text it can act on.
 - You pay credits only when a call returns data. Failed calls are free.
 - New accounts get 100 free credits and a first key, no card needed: [scrapingrabbit.com/login](https://scrapingrabbit.com/login).
@@ -15,6 +15,8 @@ export SCRAPINGRABBIT_API_KEY=sr_live_...
 ```
 
 ## Use
+
+The crew also needs a model key for CrewAI itself (`OPENAI_API_KEY` by default, or set `llm=` on the agent).
 
 ```python
 from crewai import Agent, Crew, Task

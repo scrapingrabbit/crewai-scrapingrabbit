@@ -67,6 +67,15 @@ class CrewAITests(unittest.TestCase):
         result = self.tools()["scrapingrabbit_youtube_transcript"].run(url="nocaptions")
         self.assertEqual(result, "UPSTREAM_NOT_FOUND: This video has no captions (failed calls are not charged)")
 
+    def test_refusals_are_not_cached_but_answers_are(self):
+        # CrewAI caches tool results when crew caching is on (the default in older versions); a rate limit or
+        # timeout must not be replayed from cache for the rest of the run.
+        tool = self.tools()["scrapingrabbit_youtube_transcript"]
+        refusal = tool.run(url="nocaptions")
+        answer = tool.run(url="https://youtu.be/abc")
+        self.assertFalse(tool.cache_function({"url": "nocaptions"}, refusal))
+        self.assertTrue(tool.cache_function({"url": "https://youtu.be/abc"}, answer))
+
     def test_long_answers_are_cut(self):
         result = self.tools(max_chars=100)["scrapingrabbit_account_credits"].run()
         self.assertTrue(result.endswith("[cut at 100 characters]"))
