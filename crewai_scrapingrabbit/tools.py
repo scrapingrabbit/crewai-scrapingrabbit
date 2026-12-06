@@ -12,6 +12,13 @@ from scrapingrabbit import ENDPOINTS, ScrapingRabbit, ScrapingRabbitError
 # Long answers (a full transcript, a big search page) are cut here so one call cannot flood the model's context.
 DEFAULT_MAX_CHARS = 60_000
 TOOL_PREFIX = "scrapingrabbit_"
+# Every refusal this package returns ends with this, so the cache check can recognise it.
+REFUSAL_SUFFIX = " (failed calls are not charged)"
+
+
+def _cache_unless_refused(_arguments: Any = None, result: Any = None) -> bool:
+    """CrewAI's cache hook: keep answers, never keep a refusal (a rate limit or timeout may pass on retry)."""
+    return not (isinstance(result, str) and result.endswith(REFUSAL_SUFFIX))
 
 
 def _input_model(endpoint: Dict[str, Any]) -> Type[BaseModel]:
@@ -49,6 +56,7 @@ class ScrapingRabbitTool(BaseTool):
             args_schema=_input_model(endpoint),
             endpoint=endpoint["name"],
             max_chars=max_chars,
+            cache_function=kwargs.pop("cache_function", _cache_unless_refused),
             **kwargs,
         )
         self._client = client
@@ -58,7 +66,7 @@ class ScrapingRabbitTool(BaseTool):
         try:
             data = method(**{name: value for name, value in kwargs.items() if value is not None})
         except ScrapingRabbitError as error:
-            return f"{error.code}: {error.message} (failed calls are not charged)"
+            return f"{error.code}: {error.message}{REFUSAL_SUFFIX}"
         return _as_text(data, self.max_chars)
 
 
